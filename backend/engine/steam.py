@@ -136,7 +136,7 @@ def set_dll_override(user_reg: Path, dll: str, value: str = "native,builtin") ->
                 insert -= 1
             lines.insert(insert, line)
         text = "\n".join(lines)
-    temporary = user_reg.with_name(user_reg.name + ".turbine")
+    temporary = user_reg.with_name(user_reg.name + ".alternator")
     temporary.write_text(text, encoding="utf-8", errors="surrogateescape")
     shutil.copymode(user_reg, temporary)
     os.replace(temporary, user_reg)

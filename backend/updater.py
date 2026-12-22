@@ -6,7 +6,7 @@ import time
 from engine.steam import running_executables
 from engine.util import read_json, write_json
 
-log = logging.getLogger("turbine")
+log = logging.getLogger("alternator")
 INTERVAL = 6 * 3600
 
 
@@ -37,7 +37,7 @@ class Updater:
 
     def start(self):
         if self.thread is None:
-            self.thread = threading.Thread(target=self.loop, name="turbine-updater", daemon=True)
+            self.thread = threading.Thread(target=self.loop, name="alternator-updater", daemon=True)
             self.thread.start()
 
     def loop(self):

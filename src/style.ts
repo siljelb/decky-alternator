@@ -1,5 +1,5 @@
 /** Steam supplies the title bar, footer legends and sizing. Scope every rule to
- * the fullscreen route so closing Turbine leaves the rest of Steam untouched. */
+ * the fullscreen route so closing Alternator leaves the rest of Steam untouched. */
 export const style = /* css */ `
 .tu {
   --accent: #7de3ee;

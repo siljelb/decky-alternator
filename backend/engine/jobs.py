@@ -11,7 +11,7 @@ from .net import Cancelled
 from .profile import Progress
 
 KEEP_FINISHED = 20
-log = logging.getLogger("turbine")
+log = logging.getLogger("alternator")
 
 
 @dataclass
@@ -75,7 +75,7 @@ class Jobs:
                     except Exception:  # noqa: BLE001
                         log.exception("Job callback failed")
 
-        threading.Thread(target=run, name=f"turbine-job-{job.id}", daemon=True).start()
+        threading.Thread(target=run, name=f"alternator-job-{job.id}", daemon=True).start()
         return job.to_json()
 
     def prune(self):

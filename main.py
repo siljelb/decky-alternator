@@ -1,4 +1,4 @@
-"""Decky entry point for Turbine. All game launches are explicit user actions."""
+"""Decky entry point for Alternator. All game launches are explicit user actions."""
 
 import asyncio
 import functools
@@ -61,7 +61,7 @@ class Plugin:
         self.library.updater.stop.set()
 
     async def status(self):
-        """Return the library, preferences, tasks and Turbine's version as a single UI snapshot."""
+        """Return the library, preferences, tasks and Alternator's version as a single UI snapshot."""
         data = await asyncio.to_thread(self.library.status)
         return {**data, "version": self.selfupdate.current}
 
@@ -70,8 +70,8 @@ class Plugin:
         await asyncio.to_thread(self.library.configure, action, slug, value)
         return await self.status()
 
-    async def turbine_release(self, force=False):
-        """The newest Turbine release on GitHub and whether it is newer than this one."""
+    async def alternator_release(self, force=False):
+        """The newest Alternator release on GitHub and whether it is newer than this one."""
         return await asyncio.to_thread(self.selfupdate.check, bool(force))
 
     async def launch(self, slug, profile):
@@ -157,7 +157,7 @@ class Plugin:
         return await asyncio.to_thread(self.library.import_profile, slug, source, name)
 
     async def import_gale(self, slug, gale_profile, name=None):
-        """Copy a Gale profile's mods and configs into a new Turbine profile (runs as a job)."""
+        """Copy a Gale profile's mods and configs into a new Alternator profile (runs as a job)."""
         return await asyncio.to_thread(self.library.import_gale, slug, gale_profile, name)
 
     async def export_profile(self, slug, profile, folder=None):

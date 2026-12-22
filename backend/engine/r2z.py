@@ -26,10 +26,10 @@ MAX_ARCHIVE = 64 << 20
 MAX_CONFIG_FILE = 8 << 20
 EXPORT_INCLUDE = [glob_regex(p) for p in ("BepInEx/config/*", "*.{cfg,txt,json,yml,yaml,ini}")]
 EXPORT_EXCLUDE = [glob_regex(p) for p in ("{dotnet,_state,MelonLoader}/*", "GDWeave/{GDWeave.log,core/*,mods/*}",
-                                           "mods.yml", "turbine.json", "turbine.lock", ".turbine/*")]
+                                           "mods.yml", "alternator.json", "alternator.lock", ".alternator/*")]
 PLUGIN_MANIFEST = re.compile(r"^BepInEx/plugins/[^/]+/manifest\.json$")
 IMPORT_EXCLUDE = [glob_regex(p) for p in (
-    MANIFEST, "mods.yml", "turbine.json", "turbine.lock", ".turbine/*",
+    MANIFEST, "mods.yml", "alternator.json", "alternator.lock", ".alternator/*",
     "*.{dll,exe,scr,com,pif,bat,cmd,ps1,vbs,vbe,js,jse,wsf,wsh,hta,msi,msix,sys,drv,cpl,ocx,lnk,reg,inf,so,sh}")]
 
 

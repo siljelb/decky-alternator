@@ -66,7 +66,7 @@ export interface Status {
   checked: number;
   /** An update check is running; counts change when it ends. */
   checking?: boolean;
-  /** Turbine's own version, from package.json. */
+  /** Alternator's own version, from package.json. */
   version?: string;
   prefs: {
     game?: string;
@@ -82,7 +82,7 @@ export interface Status {
     autoUpdate?: boolean;
     autoUpgrade?: boolean;
     steamMenu?: boolean;
-    /** Check GitHub for newer Turbine releases when Turbine loads. */
+    /** Check GitHub for newer Alternator releases when Alternator loads. */
     selfUpdate?: boolean;
   };
 }

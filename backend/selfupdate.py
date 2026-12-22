@@ -1,4 +1,4 @@
-# Finds newer Turbine releases on GitHub. Decky's own installer replaces the plugin.
+# Finds newer Alternator releases on GitHub. Decky's own installer replaces the plugin.
 from __future__ import annotations
 
 import json
@@ -10,10 +10,10 @@ from urllib.request import HTTPSHandler, Request, build_opener
 
 from engine.net import USER_AGENT, tls_context
 
-log = logging.getLogger("turbine")
-REPO = "siljelb/decky-turbine"
+log = logging.getLogger("alternator")
+REPO = "siljelb/decky-alternator"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=20"
-ASSET = "Turbine.zip"
+ASSET = "Alternator.zip"
 # release.yml writes this before the changelog section, after the install instructions.
 MARKER = "<!-- changelog -->"
 FRESH = 3600
@@ -47,14 +47,14 @@ class SelfUpdate:
         self.lock = threading.Lock()
 
     def check(self, force=False):
-        """The newest published release with a Turbine.zip, pre-releases included, cached for an hour."""
+        """The newest published release with an Alternator.zip, pre-releases included, cached for an hour."""
         with self.lock:
             if self.result and not force and time.time() - self.result["checked"] < FRESH:
                 return self.result
             try:
                 releases = self.fetch(API)
             except Exception as error:  # noqa: BLE001 - offline, rate limited or a bad response
-                log.warning("Turbine update check failed: %s", error)
+                log.warning("Alternator update check failed: %s", error)
                 raise ValueError("GitHub is unavailable. Try again later.") from error
             best = None
             for release in releases if isinstance(releases, list) else []:

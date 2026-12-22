@@ -68,7 +68,7 @@ class R2zTests(unittest.TestCase):
         profile = self.root / "profile"
         for name, data in {"BepInEx/config/A.cfg": "a", "BepInEx/plugins/A-Mod/AMod.dll": "dll",
                            "BepInEx/plugins/A-Mod/manifest.json": "{}", "BepInEx/plugins/A-Mod/settings.json": "s",
-                           "turbine.json": "{}", "doorstop_config.ini": "d"}.items():
+                           "alternator.json": "{}", "doorstop_config.ini": "d"}.items():
             (profile / name).parent.mkdir(parents=True, exist_ok=True)
             (profile / name).write_text(data)
         data = r2z.export_r2z(profile, "Main", "valheim", [r2z.ImportedMod(PackageRef("A-Mod", r2z.Version(1, 0, 0)), False)])

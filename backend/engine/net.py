@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
-USER_AGENT = "Turbine (Decky Loader; +https://github.com/siljelb/decky-turbine)"
+USER_AGENT = "Alternator (Decky Loader; +https://github.com/siljelb/decky-alternator)"
 HOSTS = ("thunderstore.io", "hexium.gg")
 DOWNLOAD_LIMIT = 1 << 30
 CHUNK = 1 << 16

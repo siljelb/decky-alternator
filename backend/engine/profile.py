@@ -2,7 +2,7 @@
 #
 # Translated to Python, and modified, from tempest src/profile/mod.rs and src/profile/sync.rs
 # (https://github.com/Kesomannen/tempest), used under the Apache-2.0 licence. See NOTICE.
-# Hexium, enable/disable, kept configs and cancellation are Turbine additions.
+# Hexium, enable/disable, kept configs and cancellation are Alternator additions.
 from __future__ import annotations
 
 import re
@@ -359,7 +359,7 @@ class Engine:
                 finally:
                     archive.unlink(missing_ok=True)
 
-        with ThreadPoolExecutor(DOWNLOAD_CONCURRENCY, thread_name_prefix="turbine-download") as pool:
+        with ThreadPoolExecutor(DOWNLOAD_CONCURRENCY, thread_name_prefix="alternator-download") as pool:
             futures = [pool.submit(one, item) for item in missing]
             done, _ = wait(futures, return_when=FIRST_EXCEPTION)
             failed = next((future for future in done if future.exception()), None)

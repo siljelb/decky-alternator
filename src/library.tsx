@@ -15,7 +15,7 @@ import {
 } from "@decky/ui";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { launchQueued, useTurbine } from "./api";
+import { launchQueued, useAlternator } from "./api";
 import { jobFor, updateCount } from "./model";
 import { playProfile, reviewUpdates, UpdateBadge } from "./updates";
 
@@ -26,14 +26,14 @@ type OpenGame = (id: number) => void;
 export function LibraryActions({ id, open }: { id: number; open: OpenGame }) {
   const anchor = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState<HTMLDivElement>();
-  const { data, busy } = useTurbine();
+  const { data, busy } = useAlternator();
   const game = data?.games.find((g) => g.appid === id);
 
   useLayoutEffect(() => {
     const slot = anchor.current;
     if (!slot || !game) return;
     const strip = slot.ownerDocument.createElement("div");
-    strip.className = "turbine-shortcut-host";
+    strip.className = "alternator-shortcut-host";
     strip.style.cssText =
       "display:flex;min-width:0;flex:0 1 auto;align-items:center";
     setHost(strip);
@@ -56,14 +56,14 @@ export function LibraryActions({ id, open }: { id: number; open: OpenGame }) {
   return (
     <div
       ref={anchor}
-      className="turbine-library-slot"
+      className="alternator-library-slot"
       style={{ marginInline: "2.8vw" }}
     >
       {host &&
         createPortal(
           <Focusable
             flow-children="row"
-            className="turbine-shortcuts"
+            className="alternator-shortcuts"
             style={{
               display: "flex",
               alignItems: "center",
@@ -100,7 +100,7 @@ export function LibraryActions({ id, open }: { id: number; open: OpenGame }) {
               style={{ ...buttonStyle, whiteSpace: "nowrap" }}
               onClick={() => open(id)}
             >
-              Open Turbine
+              Open Alternator
             </DialogButton>
           </Focusable>,
           host,
@@ -121,7 +121,7 @@ function ProfileButton({
   style: React.CSSProperties;
   disabled: boolean;
 }) {
-  const { data, launching } = useTurbine();
+  const { data, launching } = useAlternator();
   if (!data) return null;
   const count = updateCount(data, slug, name);
   const job = jobFor(data, slug, name);
@@ -280,9 +280,9 @@ export function insertLibrarySlot(tree: any, id: number, open: OpenGame) {
   )?.props?.children;
   if (!children || Object.isFrozen(children)) return tree;
   const previous = children.findIndex(
-    (child: any) => child?.key === "turbine-link",
+    (child: any) => child?.key === "alternator-link",
   );
-  const slot = <LibraryActions key="turbine-link" id={id} open={open} />;
+  const slot = <LibraryActions key="alternator-link" id={id} open={open} />;
   if (previous < 0) children.splice(1, 0, slot);
   else if (children[previous].props.id !== id) children[previous] = slot;
   return tree;
@@ -314,7 +314,7 @@ export function libraryHook(open: OpenGame) {
           Number(location.pathname.match(/library\/app\/(\d+)/)?.[1]);
         return enabled ? insertLibrarySlot(result, id, open) : result;
       },
-      "Turbine library",
+      "Alternator library",
     );
     hooks.add(afterPatch(props, "renderFunc", handler));
     return tree;

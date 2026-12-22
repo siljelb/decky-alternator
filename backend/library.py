@@ -1,4 +1,4 @@
-"""Turbine's library: Steam games, profiles, preferences and the mod engine behind the RPC surface."""
+"""Alternator's library: Steam games, profiles, preferences and the mod engine behind the RPC surface."""
 import base64
 import json
 import os
@@ -24,7 +24,7 @@ from updater import Updater
 VALHEIM = {"slug": "valheim", "name": "Valheim", "appid": 892970, "stores": list(STORES)}
 SCHEMA_MEMO = 3600
 # Written after a successful import, so the source stays hidden until the profile is deleted.
-ORIGIN_FILE = ".turbine/origin.json"
+ORIGIN_FILE = ".alternator/origin.json"
 
 
 def read_json(path, default):
@@ -77,8 +77,8 @@ class Library:
         self.env = session_env(self.home)
         self.steam = steam_root(self.home)
         data_home = Path(self.env.get("XDG_DATA_HOME") or self.home / ".local/share")
-        self.data = data_home / "turbine"
-        self.settings = Path(settings) / "turbine.json"
+        self.data = data_home / "alternator"
+        self.settings = Path(settings) / "alternator.json"
         self.prefs = read_json(self.settings, {})
         self.gale_base = data_home / "com.kesomannen.gale"
         self.gale = gale.GaleData(self.gale_base, self.prefs.get("root"))
@@ -197,7 +197,7 @@ class Library:
     # Preferences
 
     def save(self, prefs):
-        """Atomically replace Turbine preferences on the same filesystem."""
+        """Atomically replace Alternator preferences on the same filesystem."""
         self.settings.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", dir=self.settings.parent, delete=False) as fp:
             json.dump(prefs, fp)
@@ -205,7 +205,7 @@ class Library:
         self.prefs = prefs
 
     def configure(self, action, slug, value):
-        """Edit Turbine bookmarks, selection, recent games or the Steam settings backup."""
+        """Edit Alternator bookmarks, selection, recent games or the Steam settings backup."""
         prefs = dict(self.prefs)
         if action == "root":
             if value and not (Path(value).is_absolute() and Path(value).is_dir()):
@@ -397,7 +397,7 @@ class Library:
         return candidate
 
     def pending_gale(self, slug, profiles):
-        """Gale profiles that no existing Turbine profile was successfully imported from."""
+        """Gale profiles that no existing Alternator profile was successfully imported from."""
         imported = set()
         for name in profiles:
             origin = read_json(self.engine.profile_dir(slug, name) / ORIGIN_FILE, {}) or {}
@@ -496,7 +496,7 @@ class Library:
         return r2z.export_r2z(profile.path, profile.name, slug, mods), skipped
 
     def export_profile(self, slug, name, folder=None):
-        """Writes `<profile>.r2z`, for r2modman, Gale or another Turbine. Hexium mods are left out."""
+        """Writes `<profile>.r2z`, for r2modman, Gale or another Alternator. Hexium mods are left out."""
         data, skipped = self.export_data(slug, name)
         target = Path(folder).expanduser() if folder else next(
             (p for p in (self.home / "Downloads", self.home) if p.is_dir()), self.home)

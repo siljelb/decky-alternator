@@ -45,9 +45,9 @@ jobs:
       - run: npx prettier --check src tests/*.ts tests/*.tsx package.json tsconfig.json plugin.json rollup.config.js
       - run: npx vitest run
       - run: npm run package
-      - run: unzip -t out/Turbine.zip
+      - run: unzip -t out/Alternator.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: Turbine-${{ github.sha }}
-          path: out/Turbine.zip
+          name: Alternator-${{ github.sha }}
+          path: out/Alternator.zip
           if-no-files-found: error

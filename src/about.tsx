@@ -1,4 +1,4 @@
-/** Turbine's version, its own updates, links and credits. */
+/** Alternator's version, its own updates, links and credits. */
 import {
   ConfirmModal,
   DialogButton,
@@ -9,15 +9,15 @@ import {
 } from "@decky/ui";
 import {
   change,
-  checkTurbine,
-  installTurbine,
-  useTurbine,
+  checkAlternator,
+  installAlternator,
+  useAlternator,
   type Release,
 } from "./api";
 import type { Status } from "./model";
 import { Markdown } from "./updates";
 
-const REPO = "https://github.com/siljelb/decky-turbine";
+const REPO = "https://github.com/siljelb/decky-alternator";
 
 function ReleaseNotes({
   release,
@@ -30,7 +30,7 @@ function ReleaseNotes({
     <ConfirmModal
       closeModal={closeModal}
       bAlertDialog
-      strTitle={"What's new in Turbine " + release.latest}
+      strTitle={"What's new in Alternator " + release.latest}
       strOKButtonText="Close"
       strDescription={
         <Focusable
@@ -54,27 +54,27 @@ export const showReleaseNotes = (release: Release) =>
 const web = (url: string) => () => Navigation.NavigateToExternalWeb(url);
 
 export function About({ data }: { data: Status }) {
-  const { busy, release, releaseChecking, releaseError } = useTurbine();
+  const { busy, release, releaseChecking, releaseError } = useAlternator();
   const enabled = data.prefs.selfUpdate ?? true;
   const state = releaseChecking
     ? "Checking for a new version…"
     : releaseError
       ? releaseError
       : release?.available
-        ? `Turbine ${release.latest} is available.`
+        ? `Alternator ${release.latest} is available.`
         : release
           ? `Up to date · checked ${new Date(release.checked * 1000).toLocaleString()}`
           : "Not checked yet.";
   return (
     <div className="tu-box">
-      <h3>About Turbine</h3>
+      <h3>About Alternator</h3>
       <p>
         Version {data.version || "unknown"} · {state}
       </p>
       <Focusable className="tu-row" flow-children="row">
         {release?.available && (
           <>
-            <DialogButton onClick={() => installTurbine(release)}>
+            <DialogButton onClick={() => installAlternator(release)}>
               Update to {release.latest}
             </DialogButton>
             <DialogButton onClick={() => showReleaseNotes(release)}>
@@ -84,14 +84,14 @@ export function About({ data }: { data: Status }) {
         )}
         <DialogButton
           disabled={releaseChecking}
-          onClick={() => checkTurbine(true)}
+          onClick={() => checkAlternator(true)}
         >
           Check for a new version
         </DialogButton>
       </Focusable>
       <ToggleField
-        label="Check for Turbine updates"
-        description="When Turbine loads, pre-releases included. Decky asks before installing, and profiles and settings are kept."
+        label="Check for Alternator updates"
+        description="When Alternator loads, pre-releases included. Decky asks before installing, and profiles and settings are kept."
         checked={enabled}
         disabled={busy}
         onChange={(on) => change("selfUpdate", "", on as any)}
@@ -106,13 +106,13 @@ export function About({ data }: { data: Status }) {
         </DialogButton>
       </Focusable>
       <p>
-        Logs are in <code>{data.home}/homebrew/logs/Turbine</code>. Attach the
-        newest one when reporting a problem.
+        Logs are in <code>{data.home}/homebrew/logs/Alternator</code>. Attach
+        the newest one when reporting a problem.
       </p>
       <small>
         Apache-2.0. The mod engine is based on tempest and loadsmith by
         Kesomannen. The Steam menu entry uses Steamcord's menu integration by
-        Necrosiak. Mods come from Thunderstore and Hexium; Turbine is not
+        Necrosiak. Mods come from Thunderstore and Hexium; Alternator is not
         affiliated with either.
       </small>
     </div>

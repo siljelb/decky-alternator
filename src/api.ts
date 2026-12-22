@@ -13,7 +13,7 @@ import {
 } from "./model";
 
 type Started = Job;
-/** The newest Turbine release on GitHub, compared with the installed version. */
+/** The newest Alternator release on GitHub, compared with the installed version. */
 export interface Release {
   current: string;
   latest: string;
@@ -44,7 +44,7 @@ export const rpc = {
   updates: callable<[string, string, boolean?], Update[]>("updates"),
   changelog: callable<[string, string, string, string], string>("changelog"),
   check_all: callable<[], Record<string, Record<string, number>>>("check_all"),
-  turbine_release: callable<[boolean?], Release>("turbine_release"),
+  alternator_release: callable<[boolean?], Release>("alternator_release"),
   cancel: callable<[number], Job>("cancel"),
   clean: callable<[], number>("clean"),
   import_profile: callable<[string, string, string?], Started>(
@@ -80,7 +80,7 @@ function publish(change: Partial<Snapshot>) {
   listeners.forEach((update) => update());
 }
 /** React subscribers in the QAM and fullscreen route share this single snapshot. */
-export function useTurbine() {
+export function useAlternator() {
   const [, redraw] = useState(0);
   useEffect(() => {
     const update = () => redraw((n) => n + 1);
@@ -101,7 +101,7 @@ export function subscribe(update: () => void) {
 }
 export const targetGame = (target?: number) => publish({ target });
 export function notify(body: string) {
-  toaster.toast({ title: "Turbine", body });
+  toaster.toast({ title: "Alternator", body });
 }
 const lastLine = (text: unknown) =>
   String(text ?? "")
@@ -290,17 +290,17 @@ export function useResource<T>(key: string, read: () => Promise<T>) {
 }
 
 let announced = "";
-/** Looks for a newer Turbine on GitHub. `announce` toasts each new version once per session. */
-export async function checkTurbine(force = false, announce = false) {
+/** Looks for a newer Alternator on GitHub. `announce` toasts each new version once per session. */
+export async function checkAlternator(force = false, announce = false) {
   if (state.releaseChecking) return;
   publish({ releaseChecking: true, releaseError: undefined });
   try {
-    const release = await rpc.turbine_release(force);
+    const release = await rpc.alternator_release(force);
     publish({ release });
     if (announce && release.available && announced !== release.latest) {
       announced = release.latest;
       notify(
-        `Turbine ${release.latest} is available. Update it from Quick Access or Turbine's Settings.`,
+        `Alternator ${release.latest} is available. Update it from Quick Access or Alternator's Settings.`,
       );
     }
   } catch (err) {
@@ -313,8 +313,8 @@ export async function checkTurbine(force = false, announce = false) {
 /** Decky's PluginInstallType.UPDATE. */
 const UPDATE = 2;
 /** Hands the release to Decky's installer, the same route as its plugin store. Decky
- * asks before installing, checks the hash, replaces the files and reloads Turbine. */
-export async function installTurbine(release: Release) {
+ * asks before installing, checks the hash, replaces the files and reloads Alternator. */
+export async function installAlternator(release: Release) {
   const backend = (window as any).DeckyBackend;
   if (typeof backend?.call !== "function") {
     notify(
@@ -326,7 +326,7 @@ export async function installTurbine(release: Release) {
     await backend.call(
       "utilities/install_plugin",
       release.url,
-      "Turbine",
+      "Alternator",
       release.latest,
       release.sha256,
       UPDATE,

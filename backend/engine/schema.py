@@ -41,7 +41,7 @@ def compact(data: dict) -> dict:
 def rule_to_routes(rule: dict, prefix: str = "") -> list[RouteRule]:
     method = rule.get("trackingMethod", "subdir")
     if method == "package-zip":
-        raise ValueError("This game installs mods as whole archives, which Turbine does not support yet.")
+        raise ValueError("This game installs mods as whole archives, which Alternator does not support yet.")
     route = rule["route"]
     name = route.rsplit("/", 1)[-1]
     target = f"{prefix}/{route}" if prefix else route
@@ -111,7 +111,7 @@ class Schema:
             return BepInEx(bepinex_default_rules())
         kind = config.get("packageLoader")
         if kind not in BEPINEX_LOADERS:
-            raise ValueError(f"Turbine only supports BepInEx games so far. This game uses {kind or 'no loader'}.")
+            raise ValueError(f"Alternator only supports BepInEx games so far. This game uses {kind or 'no loader'}.")
         return BepInEx(convert_ruleset(config))
 
     def exe_names(self, slug: str, appid: int | None = None) -> list[str]:

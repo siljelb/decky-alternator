@@ -9,10 +9,10 @@ import unittest
 import zipfile
 from unittest.mock import patch
 
-quiet = logging.getLogger("turbine-tests")
+quiet = logging.getLogger("alternator-tests")
 quiet.propagate = False
 quiet.addHandler(logging.NullHandler())
-logging.getLogger("turbine").addHandler(logging.NullHandler())
+logging.getLogger("alternator").addHandler(logging.NullHandler())
 sys.modules["decky"] = SimpleNamespace(logger=quiet)
 from main import Plugin  # noqa: E402
 import catalogue  # noqa: E402
@@ -51,6 +51,10 @@ class Backend(unittest.IsolatedAsyncioTestCase):
         self.lib.engine.create("valheim", "Another")
 
     def test_discovery(self):
+        self.assertEqual(self.lib.data, self.home / "data/alternator")
+        self.assertEqual(self.lib.settings, self.home / "prefs/alternator.json")
+        manifest = self.lib.engine.profile_dir("valheim", "Local co-op") / "alternator.json"
+        self.assertTrue(manifest.is_file())
         game = self.lib.game("valheim")
         self.assertTrue(game["installed"])
         self.assertFalse(game["proton"])
@@ -214,7 +218,7 @@ mods:
     def test_self_update_picks_newest_release(self):
         def release(tag, **extra):
             return {"tag_name": tag, "html_url": f"https://github.com/r/{tag}", "body": "Install\n<!-- changelog -->\n### Fixed\n- X",
-                    "assets": [{"name": "Turbine.zip", "browser_download_url": f"https://github.com/d/{tag}/Turbine.zip",
+                    "assets": [{"name": "Alternator.zip", "browser_download_url": f"https://github.com/d/{tag}/Alternator.zip",
                                 "digest": "sha256:abc"}], **extra}
         calls = []
         releases = [release("v0.5.0"), release("v0.6.0-beta.2", prerelease=True), release("v0.6.0-beta.10"),
@@ -223,7 +227,7 @@ mods:
         result = check.check()
         self.assertEqual((result["latest"], result["available"], result["sha256"], result["notes"]),
                          ("0.6.0-beta.10", True, "abc", "### Fixed\n- X"))
-        self.assertEqual(result["url"], "https://github.com/d/v0.6.0-beta.10/Turbine.zip")
+        self.assertEqual(result["url"], "https://github.com/d/v0.6.0-beta.10/Alternator.zip")
         check.check()
         self.assertEqual(len(calls), 1)
         releases.append(release("v0.6.0"))

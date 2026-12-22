@@ -17,7 +17,7 @@ import {
   run,
   save,
   start,
-  useTurbine,
+  useAlternator,
 } from "./api";
 import { proposedOptions, wrapper, type Game, type Status } from "./model";
 import { About } from "./about";
@@ -70,7 +70,7 @@ function Setup({ game, data }: { game: Game; data: Status }) {
         {!proposal.restore && (
           <p>
             This also changes ordinary Steam launches. Use Play vanilla in
-            Turbine to explicitly disable Doorstop.
+            Alternator to explicitly disable Doorstop.
           </p>
         )}
       </ConfirmModal>,
@@ -80,7 +80,7 @@ function Setup({ game, data }: { game: Game; data: Status }) {
     <div className="tu-box">
       <h3>Native Valheim · Steam launch options</h3>
       <p>
-        Native Linux Valheim starts BepInEx through a wrapper script. Turbine
+        Native Linux Valheim starts BepInEx through a wrapper script. Alternator
         copies it into the game folder when you play modded; Steam must run it.
       </p>
       <code>
@@ -125,7 +125,7 @@ function when(seconds: number) {
 
 /** File pickers return host paths. The backend validates archives before importing. */
 export function Settings({ game, data }: { game: Game; data: Status }) {
-  const { busy } = useTurbine();
+  const { busy } = useAlternator();
   const [code, setCode] = useState("");
   const pick = async (folder: boolean) => {
     let path;
@@ -154,8 +154,8 @@ export function Settings({ game, data }: { game: Game; data: Status }) {
       <div className="tu-box">
         <h3>Steam</h3>
         <ToggleField
-          label="Turbine in the Steam menu"
-          description="Adds Turbine to the menu opened with the Steam button. Quick Access stays available either way."
+          label="Alternator in the Steam menu"
+          description="Adds Alternator to the menu opened with the Steam button. Quick Access stays available either way."
           checked={!!data.prefs.steamMenu}
           disabled={busy}
           onChange={(on) => change("steamMenu", game.slug, on as any)}
@@ -218,7 +218,7 @@ export function Settings({ game, data }: { game: Game; data: Status }) {
           </DialogButton>
         </Focusable>
         <p>
-          Codes and .r2z files from r2modman, Gale or Turbine become a new
+          Codes and .r2z files from r2modman, Gale or Alternator become a new
           profile with the same mod versions and configs.
         </p>
         <h3>Gale profiles</h3>

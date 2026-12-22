@@ -62,7 +62,7 @@ vi.mock("@decky/api", () => ({
             transitive: true,
           },
         ];
-      if (method === "turbine_release") return mock.release ?? "";
+      if (method === "alternator_release") return mock.release ?? "";
       if (method === "jobs") return [];
       if (method === "preview")
         return {
@@ -106,7 +106,7 @@ vi.mock("@decky/api", () => ({
         };
       if (method === "status")
         return {
-          data: "/data/turbine",
+          data: "/data/alternator",
           home: "/home/deck",
           jobs: mock.jobs,
           updates: mock.updates,
@@ -259,7 +259,7 @@ test("route switches tabs, requests a named launch and unregisters hooks", async
   expect(mock.launch).toHaveBeenCalledWith("valheim", null);
   await act(async () => root.unmount());
   plugin.onDismount?.();
-  expect(mock.remove).toHaveBeenCalledWith("/turbine");
+  expect(mock.remove).toHaveBeenCalledWith("/alternator");
   expect(mock.unpatch).toHaveBeenCalledOnce();
   host.remove();
 });
@@ -321,16 +321,16 @@ test("Steam shortcuts follow a delayed or replaced Play row and work in fallback
   const render = (id: number) =>
     act(async () => root.render(<LibraryActions id={id} open={open} />));
   await render(892970);
-  const slot = page.querySelector(".turbine-library-slot")!;
-  const strip = slot.querySelector(".turbine-shortcut-host")!;
+  const slot = page.querySelector(".alternator-library-slot")!;
+  const strip = slot.querySelector(".alternator-shortcut-host")!;
   const buttons = Array.from(strip.querySelectorAll("button"));
   expect(buttons.map((b) => b.textContent)).toEqual([
     "▶ Solo",
     "▶ Friends2",
-    "Open Turbine",
+    "Open Alternator",
   ]);
   expect(
-    strip.querySelector(".turbine-shortcuts")?.getAttribute("data-flow"),
+    strip.querySelector(".alternator-shortcuts")?.getAttribute("data-flow"),
   ).toBe("row");
   const row = steamBar();
   page.append(row);
@@ -362,9 +362,9 @@ test("Steam shortcuts follow a delayed or replaced Play row and work in fallback
   const replacement = steamBar();
   page.append(replacement);
   await vi.waitFor(() => expect(replacement.children[1]).toBe(strip));
-  expect(page.querySelectorAll(".turbine-shortcut-host")).toHaveLength(1);
+  expect(page.querySelectorAll(".alternator-shortcut-host")).toHaveLength(1);
   await render(123);
-  expect(page.querySelector(".turbine-shortcut-host")).toBeNull();
+  expect(page.querySelector(".alternator-shortcut-host")).toBeNull();
   expect(replacement.firstElementChild?.textContent).toBe("Play");
   mock.updates = {};
   await act(async () => root.unmount());
@@ -398,7 +398,7 @@ test("only the active launch button shows progress and only errors trigger a toa
   await act(async () => buttons[1].click());
   expect(buttons[1].textContent).toBe("Play vanilla");
   expect(mock.toast).toHaveBeenCalledExactlyOnceWith({
-    title: "Turbine",
+    title: "Alternator",
     body: "Valheim is already running.",
   });
   await act(async () => root.unmount());
@@ -560,24 +560,24 @@ test("the Steam menu entry follows the setting and leaves with the plugin", asyn
   await refresh();
   const plugin = initialise();
   await vi.waitFor(() => expect(snapshot().busy).toBe(false));
-  expect(entries().has("turbine")).toBe(false);
+  expect(entries().has("alternator")).toBe(false);
   mock.steamMenu = true;
   await refresh();
-  expect(entries().get("turbine")).toMatchObject({
-    route: "/turbine",
-    label: "Turbine",
+  expect(entries().get("alternator")).toMatchObject({
+    route: "/alternator",
+    label: "Alternator",
   });
   mock.steamMenu = false;
   await refresh();
-  expect(entries().has("turbine")).toBe(false);
+  expect(entries().has("alternator")).toBe(false);
   mock.steamMenu = true;
   await refresh();
   plugin.onDismount?.();
-  expect(entries().has("turbine")).toBe(false);
+  expect(entries().has("alternator")).toBe(false);
   mock.steamMenu = false;
 });
 
-test("a newer Turbine is announced once and handed to Decky's installer", async () => {
+test("a newer Alternator is announced once and handed to Decky's installer", async () => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   const call = vi.fn(async () => undefined);
   (window as any).DeckyBackend = { call };
@@ -585,7 +585,7 @@ test("a newer Turbine is announced once and handed to Decky's installer", async 
     current: "0.5.0",
     latest: "0.6.0",
     available: true,
-    url: "https://github.com/x/Turbine.zip",
+    url: "https://github.com/x/Alternator.zip",
     sha256: "abc",
     notes: "### Fixed\n- Things",
     page: "",
@@ -598,7 +598,7 @@ test("a newer Turbine is announced once and handed to Decky's installer", async 
   const second = initialise();
   await vi.waitFor(() => expect(snapshot().releaseChecking).toBe(false));
   const announced = mock.toast.mock.calls.filter(([t]) =>
-    String(t.body).includes("Turbine 0.6.0 is available"),
+    String(t.body).includes("Alternator 0.6.0 is available"),
   );
   expect(announced).toHaveLength(1);
 
@@ -606,13 +606,13 @@ test("a newer Turbine is announced once and handed to Decky's installer", async 
   const root = createRoot(host);
   await act(async () => root.render(plugin.content));
   const update = [...host.querySelectorAll("button")].find(
-    (b) => b.textContent === "Update Turbine to 0.6.0",
+    (b) => b.textContent === "Update Alternator to 0.6.0",
   )!;
   await act(async () => update.click());
   expect(call).toHaveBeenCalledExactlyOnceWith(
     "utilities/install_plugin",
-    "https://github.com/x/Turbine.zip",
-    "Turbine",
+    "https://github.com/x/Alternator.zip",
+    "Alternator",
     "0.6.0",
     "abc",
     2,
@@ -620,7 +620,7 @@ test("a newer Turbine is announced once and handed to Decky's installer", async 
 
   await act(async () => root.render(<About data={snapshot().data!} />));
   expect(host.textContent).toContain(
-    "Version 0.5.0 · Turbine 0.6.0 is available.",
+    "Version 0.5.0 · Alternator 0.6.0 is available.",
   );
   const button = (label: string) =>
     [...host.querySelectorAll("button")].find((b) => b.textContent === label)!;
@@ -628,7 +628,7 @@ test("a newer Turbine is announced once and handed to Decky's installer", async 
   expect(mock.modal).toHaveBeenCalledOnce();
   await act(async () => button("Report a problem").click());
   expect(mock.web).toHaveBeenCalledWith(
-    "https://github.com/siljelb/decky-turbine/issues",
+    "https://github.com/siljelb/decky-alternator/issues",
   );
   await act(async () => root.unmount());
   plugin.onDismount?.();

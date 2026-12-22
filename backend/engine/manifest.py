@@ -20,8 +20,8 @@ from .registry import DISPLAY, THUNDERSTORE, RegistrySet, source_id
 from .state import Diff
 from .util import read_json, write_json
 
-MANIFEST_FILE = "turbine.json"
-LOCK_FILE = "turbine.lock"
+MANIFEST_FILE = "alternator.json"
+LOCK_FILE = "alternator.lock"
 
 
 @dataclass
@@ -68,7 +68,7 @@ class Manifest:
     def load(cls, profile: Path) -> Manifest:
         data = read_json(Path(profile) / MANIFEST_FILE)
         if data is None:
-            raise ValueError("This profile has no turbine.json.")
+            raise ValueError("This profile has no alternator.json.")
         return cls.from_json(data)
 
     def save(self, profile: Path) -> None:

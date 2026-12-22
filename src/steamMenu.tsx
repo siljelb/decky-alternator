@@ -1,6 +1,6 @@
 /*
  * Copied unchanged from Steamcord (https://github.com/Necrosiak/Steamcord,
- * src/steamMenu.tsx) so Turbine shares one Steam menu patch with Necrosiak's
+ * src/steamMenu.tsx) so Alternator shares one Steam menu patch with Necrosiak's
  * plugins. Update it only by copying a newer upstream revision.
  *
  * BSD 3-Clause License

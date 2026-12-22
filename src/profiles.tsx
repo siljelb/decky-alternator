@@ -15,7 +15,7 @@ import {
   run,
   start,
   useResource,
-  useTurbine,
+  useAlternator,
 } from "./api";
 import {
   busyProfile,
@@ -28,9 +28,9 @@ import {
 } from "./model";
 import { reviewUpdates } from "./updates";
 
-/** A favourite is a named launch shortcut, independent of Turbine’s game sort order. */
+/** A favourite is a named launch shortcut, independent of Alternator’s game sort order. */
 export function Favourite({ game, profile }: { game: Game; profile: string }) {
-  const { data, busy } = useTurbine();
+  const { data, busy } = useAlternator();
   const saved = data?.prefs.profileFavourites?.[game.slug]?.includes(profile);
   return (
     <DialogButton
@@ -101,7 +101,7 @@ function confirmRemove(game: Game, profile: string, mod: Mod) {
 
 /** One row per locked package. Dependencies can't be removed or updated on their own. */
 function Mods({ game, profile }: { game: Game; profile: string }) {
-  const { data, busy } = useTurbine();
+  const { data, busy } = useAlternator();
   const job = data && jobFor(data, game.slug, profile);
   // Reload after every job on this profile finishes.
   const version = job ? job.id + job.state : "";
@@ -192,7 +192,7 @@ function Mods({ game, profile }: { game: Game; profile: string }) {
 
 /** Export writes an .r2z for r2modman or Gale; Share uploads it for a Thunderstore code. */
 function Sharing({ game, profile }: { game: Game; profile: string }) {
-  const { busy } = useTurbine();
+  const { busy } = useAlternator();
   const [code, setCode] = useState("");
   const skipped = (list: string[]) =>
     list.length ? " Hexium mods left out: " + list.join(", ") + "." : "";
@@ -235,7 +235,7 @@ function Sharing({ game, profile }: { game: Game; profile: string }) {
   );
 }
 
-/** Create, rename, duplicate and delete real profiles in Turbine's data folder. */
+/** Create, rename, duplicate and delete real profiles in Alternator's data folder. */
 export function Profiles({
   game,
   profile,
@@ -246,7 +246,7 @@ export function Profiles({
   data: Status;
 }) {
   const [name, edit] = useState("");
-  const { busy } = useTurbine();
+  const { busy } = useAlternator();
   const favourites = data.prefs.profileFavourites?.[game.slug] ?? [];
   const working = busy || (!!profile && busyProfile(data, game.slug, profile));
   const typed = name.trim();

@@ -3,10 +3,10 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 # Exclude tests, local caches, dependencies and source maps from the installable ZIP.
-target = Path("out/Turbine.zip")
+target = Path("out/Alternator.zip")
 target.parent.mkdir(exist_ok=True)
 with ZipFile(target, "w", ZIP_DEFLATED) as archive:
     for path in ("plugin.json", "package.json", "main.py", "dist/index.js",
                  "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "DEVELOPMENT.md", *sorted(Path("backend").rglob("*.py"))):
-        archive.write(path, f"Turbine/{path}")
+        archive.write(path, f"Alternator/{path}")
 print(target)

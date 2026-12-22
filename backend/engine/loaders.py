@@ -15,7 +15,7 @@ from .install import GlobRule, RouteRule, Ruleset, glob_regex, walk_files
 DOORSTOP_FALLBACK = 3
 PRELOADERS = ("BepInEx.Unity.Mono.Preloader.dll", "BepInEx.Unity.IL2CPP.dll", "BepInEx.Preloader.dll", "BepInEx.IL2CPP.dll")
 # Our own files at the profile root must never be copied into the game folder.
-PRIVATE = ("turbine.json", "turbine.lock", ".turbine/")
+PRIVATE = ("alternator.json", "alternator.lock", ".alternator/")
 
 
 @dataclass
@@ -41,7 +41,7 @@ class LaunchContext:
             if target.is_file() and Checksum.of_file(target) == Checksum.of_file(file):
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            temporary = target.with_name(f".{target.name}.turbine")
+            temporary = target.with_name(f".{target.name}.alternator")
             shutil.copy2(file, temporary)
             if relative.endswith(".sh"):
                 # Zips made on Windows lose the executable bit of native launch scripts.

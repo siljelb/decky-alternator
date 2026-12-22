@@ -48,7 +48,7 @@ class BepInExTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             profile, game = Path(tmp, "profile"), Path(tmp, "game")
             for name in ("winhttp.dll", "doorstop_config.ini", "doorstop_libs/lib.so", "BepInEx/plugins/a.dll",
-                         "turbine.json", ".turbine/state.json"):
+                         "alternator.json", ".alternator/state.json"):
                 (profile / name).parent.mkdir(parents=True, exist_ok=True)
                 (profile / name).write_text(name)
             ctx = LaunchContext(profile, game)

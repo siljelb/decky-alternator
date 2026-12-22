@@ -8,7 +8,7 @@ import {
   showModal,
   TextField,
 } from "@decky/ui";
-import { message, rpc, run, start, useResource, useTurbine } from "./api";
+import { message, rpc, run, start, useResource, useAlternator } from "./api";
 import {
   busyProfile,
   current,
@@ -113,7 +113,7 @@ function Details({
   close: () => void;
   game: Game;
 }) {
-  const { busy, data, target } = useTurbine();
+  const { busy, data, target } = useAlternator();
   const [source, choose] = useState(entry.variants[0].source);
   const mod = entry.variants.find((v) => v.source === source)!;
   const [index, version] = useState(0);

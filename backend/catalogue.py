@@ -22,7 +22,7 @@ STORES = ("Thunderstore", "Hexium")
 
 # A broken gzip stream or dropped connection must only affect its own source.
 STORE_ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, EOFError, zlib.error)
-log = logging.getLogger("turbine")
+log = logging.getLogger("alternator")
 
 
 def listing(url):

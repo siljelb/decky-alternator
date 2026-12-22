@@ -15,8 +15,8 @@ import {
 } from "@decky/ui";
 import {
   change,
-  checkTurbine,
-  installTurbine,
+  checkAlternator,
+  installAlternator,
   launchQueued,
   play,
   refresh,
@@ -25,7 +25,7 @@ import {
   subscribe,
   targetGame,
   useResource,
-  useTurbine,
+  useAlternator,
 } from "./api";
 import {
   busyProfile,
@@ -48,7 +48,7 @@ import { style } from "./style";
 import { libraryHook } from "./library";
 import { registerSteamMenu } from "./steamMenu";
 
-const path = "/turbine";
+const path = "/alternator";
 function open() {
   Navigation.CloseSideMenus();
   Navigation.Navigate(path);
@@ -77,7 +77,7 @@ function Icon() {
 
 /** Match the Steam details page first and fall back to the running or last chosen game. */
 function Quick() {
-  const { data, target, busy, error, launching, release } = useTurbine();
+  const { data, target, busy, error, launching, release } = useAlternator();
   const visible = useQuickAccessVisible();
   useEffect(() => {
     if (!visible) return;
@@ -99,7 +99,7 @@ function Quick() {
   const job = profile ? jobFor(data, game.slug, profile) : undefined;
   const updates = profile ? updateCount(data, game.slug, profile) : 0;
   return (
-    <PanelSection title="Turbine">
+    <PanelSection title="Alternator">
       <PanelSectionRow>
         <DropdownItem
           label="Game"
@@ -166,15 +166,15 @@ function Quick() {
           <ButtonItem
             layout="below"
             description="Decky asks before installing. Profiles and settings are kept."
-            onClick={() => installTurbine(release)}
+            onClick={() => installAlternator(release)}
           >
-            Update Turbine to {release.latest}
+            Update Alternator to {release.latest}
           </ButtonItem>
         </PanelSectionRow>
       )}
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={open}>
-          Open Turbine
+          Open Alternator
         </ButtonItem>
       </PanelSectionRow>
       <PanelSectionRow>
@@ -187,7 +187,7 @@ function Quick() {
           {error ||
             (!game.installed
               ? "Game unavailable in Steam."
-              : "Select a profile or open Turbine to add one.")}
+              : "Select a profile or open Alternator to add one.")}
         </PanelSectionRow>
       )}
     </PanelSection>
@@ -211,7 +211,7 @@ function Home({
   go: (tab: Tab) => void;
 }) {
   const { value: hero } = useResource(game.slug, () => rpc.artwork(game.slug));
-  const { busy, launching } = useTurbine();
+  const { busy, launching } = useAlternator();
   const disabled = busy || !game.installed;
   const starred = (g: Game) => data.prefs.favourites?.includes(g.slug);
   const updates = profile ? updateCount(data, game.slug, profile) : 0;
@@ -341,7 +341,7 @@ function Home({
 
 /** Shoulder buttons switch tabs. Child views consume Back before the route closes. */
 function Fullscreen() {
-  const { data, target, error, busy } = useTurbine();
+  const { data, target, error, busy } = useAlternator();
   const [tab, go] = useState<Tab>("Games");
   const selection = data && current(data, target);
   const game = selection?.game;
@@ -375,7 +375,7 @@ function Fullscreen() {
       <Focusable className="tu-nav" flow-children="row">
         <div className="tu-brand">
           <Icon />
-          TURBINE
+          ALTERNATOR
         </div>
         {tabs.map((t) => (
           <DialogButton
@@ -428,9 +428,9 @@ function steamMenuEntry() {
     const on = !!snapshot().data?.prefs.steamMenu;
     if (on && !remove)
       remove = registerSteamMenu({
-        id: "turbine",
+        id: "alternator",
         route: path,
-        label: "Turbine",
+        label: "Alternator",
         icon: <Icon />,
         order: 20,
       });
@@ -454,13 +454,13 @@ export default definePlugin(() => {
   });
   const removeMenuEntry = steamMenuEntry();
   refresh().then(() => {
-    if (snapshot().data?.prefs.selfUpdate ?? true) checkTurbine(false, true);
+    if (snapshot().data?.prefs.selfUpdate ?? true) checkAlternator(false, true);
   });
   return {
-    name: "Turbine",
+    name: "Alternator",
     icon: <Icon />,
     content: <Quick />,
-    titleView: <div className={staticClasses.Title}>Turbine</div>,
+    titleView: <div className={staticClasses.Title}>Alternator</div>,
     onDismount() {
       removeMenuEntry();
       removeLibraryHook();

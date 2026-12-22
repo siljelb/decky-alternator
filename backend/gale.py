@@ -1,6 +1,6 @@
 """Read-only access to Gale's data folder: its game list and profiles, for discovery and import.
 
-Turbine never writes to Gale's folder or reads its database."""
+Alternator never writes to Gale's folder or reads its database."""
 import json
 import re
 from pathlib import Path

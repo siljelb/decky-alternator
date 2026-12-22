@@ -11,7 +11,7 @@ import {
 } from "../src/model";
 
 const status: Status = {
-  data: "/data/turbine",
+  data: "/data/alternator",
   home: "/home/player",
   jobs: [],
   updates: {},

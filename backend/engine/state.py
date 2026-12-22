@@ -2,7 +2,7 @@
 #
 # Translated to Python, and modified, from loadsmith-manifest state.rs and diff.rs (https://github.com/Kesomannen/loadsmith),
 # used under the Apache-2.0 licence. See NOTICE. Enable/disable, source tracking and
-# keeping configs on uninstall are Turbine additions.
+# keeping configs on uninstall are Alternator additions.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -12,7 +12,7 @@ from .core import Checksum, InstalledFile, PackageRef
 from .install import Ruleset, inside, install, remove_empty_parents, uninstall
 from .util import now, read_json, write_json
 
-STATE_FILE = ".turbine/state.json"
+STATE_FILE = ".alternator/state.json"
 DISABLED_SUFFIX = ".old"
 
 

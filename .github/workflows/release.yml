@@ -39,17 +39,18 @@ jobs:
             echo "::error::CHANGELOG.md has no section for $version"
             exit 1
           fi
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Turbine.zip"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Alternator.zip"
+          latest_url="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Alternator.zip"
           {
-            echo "Install from **Decky settings → Developer → Install Plugin from URL** with \`is.gd/turbinedeck\` for the newest release, or this release's own link:"
+            echo "Install from **Decky settings → Developer → Install Plugin from URL** with \`$latest_url\` for the newest stable release, or use this release's own link:"
             echo
             echo '```text'
             echo "$url"
             echo '```'
             echo
-            echo "Turbine updates itself from **Settings → About Turbine** after that. Or download \`Turbine.zip\` below and use **Install Plugin from ZIP File**."
+            echo "Alternator updates itself from **Settings → About Alternator** after that. Or download \`Alternator.zip\` below and use **Install Plugin from ZIP File**."
             echo
-            # Turbine's in-app updater shows only what follows this marker.
+            # Alternator's in-app updater shows only what follows this marker.
             echo "<!-- changelog -->"
             cat section.md
           } > notes.md
@@ -62,13 +63,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run package
-      - run: unzip -t out/Turbine.zip
+      - run: unzip -t out/Alternator.zip
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/Turbine.zip \
-            --title "Turbine ${GITHUB_REF_NAME#v}" \
+          gh release create "$GITHUB_REF_NAME" out/Alternator.zip \
+            --title "Alternator ${GITHUB_REF_NAME#v}" \
             --notes-file notes.md \
             --verify-tag ${{ steps.version.outputs.prerelease }}
