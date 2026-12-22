@@ -6,7 +6,9 @@ from zipfile import ZipFile, ZIP_DEFLATED
 target = Path("out/Alternator.zip")
 target.parent.mkdir(exist_ok=True)
 with ZipFile(target, "w", ZIP_DEFLATED) as archive:
-    for path in ("plugin.json", "package.json", "main.py", "dist/index.js",
-                 "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "DEVELOPMENT.md", *sorted(Path("backend").rglob("*.py"))):
+    files = ("plugin.json", "package.json", "main.py", "dist/index.js",
+             "LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "DEVELOPMENT.md",
+             *sorted(Path("dist").rglob("*.svg")), *sorted(Path("backend").rglob("*.py")))
+    for path in files:
         archive.write(path, f"Alternator/{path}")
 print(target)

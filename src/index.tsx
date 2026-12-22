@@ -47,31 +47,21 @@ import { style } from "./style";
 
 import { libraryHook } from "./library";
 import { registerSteamMenu } from "./steamMenu";
+import alternatorLogo from "./alternator-symbol-wave.svg";
 
 const path = "/alternator";
 function open() {
   Navigation.CloseSideMenus();
   Navigation.Navigate(path);
 }
-/** Use a vector impeller at both the panel and header sizes. */
 function Icon() {
   return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="currentColor"
-      width="1em"
-      height="1em"
+    <img
+      src={alternatorLogo}
+      alt=""
       aria-hidden="true"
-    >
-      <circle cx="24" cy="24" r="4" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <path
-          key={i}
-          transform={"rotate(" + i * 45 + " 24 24)"}
-          d="M21 18 Q12 11 17 3 Q23 0 30 3 Q20 8 25 17 Z"
-        />
-      ))}
-    </svg>
+      style={{ width: "1em", height: "1em" }}
+    />
   );
 }
 

@@ -1,4 +1,4 @@
-# Alternator
+# <img src="./src/alternator-symbol-wave.svg" alt="" width="40" height="40"> Alternator
 
 [![CI](https://github.com/siljelb/decky-alternator/actions/workflows/ci.yml/badge.svg)](https://github.com/siljelb/decky-alternator/actions/workflows/ci.yml)
 

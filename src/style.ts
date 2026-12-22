@@ -34,7 +34,7 @@ export const style = /* css */ `
   gap: .35em;
 }
 .tu .tu-brand { font-weight: 800; font-size: 1.07em; letter-spacing: .15em; margin-right: 2.6em; }
-.tu .tu-brand svg { color: var(--accent); font-size: 1.85em; }
+.tu .tu-brand img { width: 1.85em; height: 1.85em; }
 .tu .tu-end { margin-left: auto; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .tu button, .tu .tu-tab, .tu .tu-game, .tu .tu-entry, .tu .tu-row > div.DialogButton {
   width: auto;
