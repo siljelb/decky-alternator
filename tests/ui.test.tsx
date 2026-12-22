@@ -11,6 +11,8 @@ const mock = vi.hoisted(() => ({
   jobs: [] as unknown[],
   updates: {} as Record<string, Record<string, number>>,
   steamMenu: false,
+  release: null as unknown,
+  web: vi.fn(),
   modal: vi.fn(),
   toast: vi.fn(),
   route: vi.fn(),
@@ -60,6 +62,7 @@ vi.mock("@decky/api", () => ({
             transitive: true,
           },
         ];
+      if (method === "turbine_release") return mock.release ?? "";
       if (method === "jobs") return [];
       if (method === "preview")
         return {
@@ -108,6 +111,7 @@ vi.mock("@decky/api", () => ({
           jobs: mock.jobs,
           updates: mock.updates,
           checked: 0,
+          version: "0.5.0",
           prefs: {
             steamMenu: mock.steamMenu,
             profileFavourites: {
@@ -142,6 +146,7 @@ vi.mock("@decky/ui", () => ({
   findInReactTree: (node: any, match: (n: any) => boolean) =>
     match(node) ? node : null,
   Router: {},
+  Navigation: { NavigateToExternalWeb: mock.web },
   PanelSection: ({ children }: any) => <section>{children}</section>,
   PanelSectionRow: ({ children }: any) => <div>{children}</div>,
   DropdownItem: ({ selectedOption }: any) => <div>{selectedOption}</div>,
@@ -194,6 +199,7 @@ vi.mock("@decky/ui", () => ({
 import initialise from "../src/index";
 import { LibraryActions, insertLibrarySlot } from "../src/library";
 import { message, refresh, snapshot } from "../src/api";
+import { About } from "../src/about";
 
 test("route switches tabs, requests a named launch and unregisters hooks", async () => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -569,4 +575,64 @@ test("the Steam menu entry follows the setting and leaves with the plugin", asyn
   plugin.onDismount?.();
   expect(entries().has("turbine")).toBe(false);
   mock.steamMenu = false;
+});
+
+test("a newer Turbine is announced once and handed to Decky's installer", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  const call = vi.fn(async () => undefined);
+  (window as any).DeckyBackend = { call };
+  mock.release = {
+    current: "0.5.0",
+    latest: "0.6.0",
+    available: true,
+    url: "https://github.com/x/Turbine.zip",
+    sha256: "abc",
+    notes: "### Fixed\n- Things",
+    page: "",
+    checked: 1,
+  };
+  mock.toast.mockClear();
+  mock.modal.mockClear();
+  const plugin = initialise();
+  await vi.waitFor(() => expect(snapshot().release).toBe(mock.release));
+  const second = initialise();
+  await vi.waitFor(() => expect(snapshot().releaseChecking).toBe(false));
+  const announced = mock.toast.mock.calls.filter(([t]) =>
+    String(t.body).includes("Turbine 0.6.0 is available"),
+  );
+  expect(announced).toHaveLength(1);
+
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  await act(async () => root.render(plugin.content));
+  const update = [...host.querySelectorAll("button")].find(
+    (b) => b.textContent === "Update Turbine to 0.6.0",
+  )!;
+  await act(async () => update.click());
+  expect(call).toHaveBeenCalledExactlyOnceWith(
+    "utilities/install_plugin",
+    "https://github.com/x/Turbine.zip",
+    "Turbine",
+    "0.6.0",
+    "abc",
+    2,
+  );
+
+  await act(async () => root.render(<About data={snapshot().data!} />));
+  expect(host.textContent).toContain(
+    "Version 0.5.0 · Turbine 0.6.0 is available.",
+  );
+  const button = (label: string) =>
+    [...host.querySelectorAll("button")].find((b) => b.textContent === label)!;
+  await act(async () => button("What's new").click());
+  expect(mock.modal).toHaveBeenCalledOnce();
+  await act(async () => button("Report a problem").click());
+  expect(mock.web).toHaveBeenCalledWith(
+    "https://github.com/siljelb/decky-turbine/issues",
+  );
+  await act(async () => root.unmount());
+  plugin.onDismount?.();
+  second.onDismount?.();
+  mock.release = null;
+  delete (window as any).DeckyBackend;
 });

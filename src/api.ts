@@ -13,6 +13,17 @@ import {
 } from "./model";
 
 type Started = Job;
+/** The newest Turbine release on GitHub, compared with the installed version. */
+export interface Release {
+  current: string;
+  latest: string;
+  available: boolean;
+  url: string;
+  sha256: string;
+  notes: string;
+  page: string;
+  checked: number;
+}
 export const rpc = {
   status: callable<[], Status>("status"),
   configure: callable<[string, string, unknown], Status>("configure"),
@@ -33,6 +44,7 @@ export const rpc = {
   updates: callable<[string, string, boolean?], Update[]>("updates"),
   changelog: callable<[string, string, string, string], string>("changelog"),
   check_all: callable<[], Record<string, Record<string, number>>>("check_all"),
+  turbine_release: callable<[boolean?], Release>("turbine_release"),
   cancel: callable<[number], Job>("cancel"),
   clean: callable<[], number>("clean"),
   import_profile: callable<[string, string, string?], Started>(
@@ -56,6 +68,9 @@ interface Snapshot {
   /** A null profile means vanilla. An absent launch means no launch is pending. */
   launching?: { slug: string; profile: string | null };
   error?: string;
+  release?: Release;
+  releaseChecking?: boolean;
+  releaseError?: string;
 }
 let state: Snapshot = { busy: false };
 export const snapshot = () => state;
@@ -272,4 +287,51 @@ export function useResource<T>(key: string, read: () => Promise<T>) {
     };
   }, [key]);
   return result?.key === key ? result : { value: undefined, error: undefined };
+}
+
+let announced = "";
+/** Looks for a newer Turbine on GitHub. `announce` toasts each new version once per session. */
+export async function checkTurbine(force = false, announce = false) {
+  if (state.releaseChecking) return;
+  publish({ releaseChecking: true, releaseError: undefined });
+  try {
+    const release = await rpc.turbine_release(force);
+    publish({ release });
+    if (announce && release.available && announced !== release.latest) {
+      announced = release.latest;
+      notify(
+        `Turbine ${release.latest} is available. Update it from Quick Access or Turbine's Settings.`,
+      );
+    }
+  } catch (err) {
+    publish({ releaseError: message(err) });
+  } finally {
+    publish({ releaseChecking: false });
+  }
+}
+
+/** Decky's PluginInstallType.UPDATE. */
+const UPDATE = 2;
+/** Hands the release to Decky's installer, the same route as its plugin store. Decky
+ * asks before installing, checks the hash, replaces the files and reloads Turbine. */
+export async function installTurbine(release: Release) {
+  const backend = (window as any).DeckyBackend;
+  if (typeof backend?.call !== "function") {
+    notify(
+      `Install ${release.url} from Decky settings → Developer → Install Plugin from URL.`,
+    );
+    return;
+  }
+  try {
+    await backend.call(
+      "utilities/install_plugin",
+      release.url,
+      "Turbine",
+      release.latest,
+      release.sha256,
+      UPDATE,
+    );
+  } catch (err) {
+    notify(message(err));
+  }
 }

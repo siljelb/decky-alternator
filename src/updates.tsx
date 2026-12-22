@@ -77,7 +77,7 @@ export function since(markdown: string, current: string | null) {
 }
 
 /** Enough Markdown for changelogs: headings, bullets and plain inline text. */
-function Markdown({ lines }: { lines: string[] }) {
+export function Markdown({ lines }: { lines: string[] }) {
   const inline = (text: string) =>
     text
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
@@ -87,6 +87,7 @@ function Markdown({ lines }: { lines: string[] }) {
   return (
     <>
       {lines.map((line, i) => {
+        if (/^\s{0,3}(```|~~~)/.test(line)) return null;
         const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
         if (heading)
           return (

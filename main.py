@@ -3,6 +3,7 @@
 import asyncio
 import functools
 import inspect
+import json
 import sys
 from pathlib import Path
 
@@ -10,6 +11,17 @@ import decky
 
 sys.path.insert(0, str(Path(__file__).parent / "backend"))
 from library import Library
+from selfupdate import SelfUpdate
+
+
+def plugin_version():
+    """Decky passes package.json's version; read it directly when run outside Decky."""
+    if getattr(decky, "DECKY_PLUGIN_VERSION", ""):
+        return decky.DECKY_PLUGIN_VERSION
+    try:
+        return json.loads((Path(__file__).parent / "package.json").read_text())["version"]
+    except (OSError, ValueError, KeyError):
+        return ""
 
 
 def logged(cls):
@@ -42,19 +54,25 @@ class Plugin:
         self.library = Library(decky.DECKY_USER_HOME, decky.DECKY_PLUGIN_SETTINGS_DIR,
                                decky.DECKY_PLUGIN_RUNTIME_DIR)
         self.icons = asyncio.Semaphore(4)
+        self.selfupdate = SelfUpdate(plugin_version())
         self.library.updater.start()
 
     async def _unload(self):
         self.library.updater.stop.set()
 
     async def status(self):
-        """Return the library, preferences and tasks as a single UI snapshot."""
-        return await asyncio.to_thread(self.library.status)
+        """Return the library, preferences, tasks and Turbine's version as a single UI snapshot."""
+        data = await asyncio.to_thread(self.library.status)
+        return {**data, "version": self.selfupdate.current}
 
     async def configure(self, action, slug, value):
         """Apply one preference change, then return the same shape as status."""
         await asyncio.to_thread(self.library.configure, action, slug, value)
         return await self.status()
+
+    async def turbine_release(self, force=False):
+        """The newest Turbine release on GitHub and whether it is newer than this one."""
+        return await asyncio.to_thread(self.selfupdate.check, bool(force))
 
     async def launch(self, slug, profile):
         """Copy the loader into the game folder and start it through Steam. A null profile is vanilla."""

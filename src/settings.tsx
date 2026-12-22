@@ -20,6 +20,7 @@ import {
   useTurbine,
 } from "./api";
 import { proposedOptions, wrapper, type Game, type Status } from "./model";
+import { About } from "./about";
 
 function launchOptions(id: number): string | undefined {
   return (window as any).appDetailsStore?.GetAppDetails?.(id)?.strLaunchOptions;
@@ -269,6 +270,7 @@ export function Settings({ game, data }: { game: Game; data: Status }) {
         </DialogButton>
       </div>
       {game.slug === "valheim" && <Setup game={game} data={data} />}
+      <About data={data} />
     </div>
   );
 }

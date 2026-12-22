@@ -18,6 +18,7 @@ from main import Plugin  # noqa: E402
 import catalogue  # noqa: E402
 import library  # noqa: E402
 import updater  # noqa: E402
+import selfupdate  # noqa: E402
 from engine.schema import Schema  # noqa: E402
 from test_profile import ARCHIVES, ROWS  # noqa: E402
 from test_engine import registries  # noqa: E402
@@ -37,6 +38,7 @@ class Backend(unittest.IsolatedAsyncioTestCase):
         self.lib.schema_memo = (float("inf"), Schema())
         self.plugin = Plugin()
         self.plugin.library = self.lib
+        self.plugin.selfupdate = selfupdate.SelfUpdate("0.5.0", fetch=lambda url: [])
         steamapps = self.lib.steam / "steamapps"
         steamapps.mkdir(parents=True)
         external = self.home / "External Drive"
@@ -208,6 +210,31 @@ mods:
         self.assertEqual(restarted.snapshot()["updates"], {"valheim": {"Another": 2, "Local co-op": 0}})
         self.assertGreater(restarted.snapshot()["checked"], 0)
         self.assertFalse(restarted.snapshot()["checking"])
+
+    def test_self_update_picks_newest_release(self):
+        def release(tag, **extra):
+            return {"tag_name": tag, "html_url": f"https://github.com/r/{tag}", "body": "Install\n<!-- changelog -->\n### Fixed\n- X",
+                    "assets": [{"name": "Turbine.zip", "browser_download_url": f"https://github.com/d/{tag}/Turbine.zip",
+                                "digest": "sha256:abc"}], **extra}
+        calls = []
+        releases = [release("v0.5.0"), release("v0.6.0-beta.2", prerelease=True), release("v0.6.0-beta.10"),
+                    release("v9.0.0", draft=True), {"tag_name": "v8.0.0", "assets": []}, release("not-a-version")]
+        check = selfupdate.SelfUpdate("0.5.0", fetch=lambda url: calls.append(url) or releases)
+        result = check.check()
+        self.assertEqual((result["latest"], result["available"], result["sha256"], result["notes"]),
+                         ("0.6.0-beta.10", True, "abc", "### Fixed\n- X"))
+        self.assertEqual(result["url"], "https://github.com/d/v0.6.0-beta.10/Turbine.zip")
+        check.check()
+        self.assertEqual(len(calls), 1)
+        releases.append(release("v0.6.0"))
+        self.assertEqual(check.check(force=True)["latest"], "0.6.0")
+        self.assertFalse(selfupdate.SelfUpdate("0.6.0", fetch=lambda url: releases).check()["available"])
+        self.assertLess(selfupdate.version_key("1.0.0-rc.1"), selfupdate.version_key("1.0.0"))
+
+        def offline(url):
+            raise OSError("down")
+        with self.assertRaisesRegex(ValueError, "GitHub is unavailable"):
+            selfupdate.SelfUpdate("0.5.0", fetch=offline).check()
 
     async def test_toggle_and_remove_validation(self):
         job = await self.plugin.toggle("valheim", "Another", "Team-Mod", False)

@@ -214,7 +214,7 @@ class Library:
             self.gale = gale.GaleData(self.gale_base, value)
         elif action == "backup":
             prefs["backup"] = value
-        elif action in ("autoUpdate", "autoUpgrade", "steamMenu"):
+        elif action in ("autoUpdate", "autoUpgrade", "steamMenu", "selfUpdate"):
             prefs[action] = bool(value)
         else:
             game = self.game(slug)

@@ -16,8 +16,8 @@ The TypeScript call signatures in `src/api.ts` correspond to async methods on `P
 
 | Method | Input | Result |
 | --- | --- | --- |
-| `status` | None | Data folder, home, preferences, games (with `installed`, `proton`, `nativeLoader`, `profiles`, `stores`, `galeProfiles`), jobs, update counts and last check time |
-| `configure` | Action, game slug, value | Updated status. Actions are game, select, favourite (game pin), profileFavourite (named shortcut), recent, backup, root (Gale folder), autoUpdate, autoUpgrade and steamMenu |
+| `status` | None | Data folder, home, preferences, games (with `installed`, `proton`, `nativeLoader`, `profiles`, `stores`, `galeProfiles`), jobs, update counts, last check time, `checking` and Turbine's `version` |
+| `configure` | Action, game slug, value | Updated status. Actions are game, select, favourite (game pin), profileFavourite (named shortcut), recent, backup, root (Gale folder), autoUpdate, autoUpgrade, steamMenu and selfUpdate |
 | `profile` | Action (create, rename, clone, delete), slug, name, new name | Updated status |
 | `launch` | Game slug, profile name or null for vanilla | Message after syncing the profile, preparing the game folder and requesting `steam -applaunch` |
 | `mods` | Slug, profile | Locked packages with version, source, explicit, enabled, installed and dependants |
@@ -26,6 +26,7 @@ The TypeScript call signatures in `src/api.ts` correspond to async methods on `P
 | `updates` | Slug, profile, force | Packages that `upgrade` would change |
 | `changelog` | Slug, source, package id, version | The release's Markdown changelog from the store's `api/experimental/.../changelog/` endpoint, or "" when none was published; cached in memory |
 | `check_all` | None | Update counts for every profile; may auto-install |
+| `turbine_release` | Force | The newest Turbine release: current and latest version, `available`, ZIP URL, SHA-256, notes, page and check time |
 | `job` / `jobs` / `cancel` | Job id | Job objects |
 | `clean` | None | Number of unused store entries deleted |
 | `import_profile` | Slug, profile code or .r2z path, optional name | *Job* creating a new profile |
@@ -83,11 +84,13 @@ The TypeScript call signatures in `src/api.ts` correspond to async methods on `P
 
 `.github/workflows/ci.yml` runs on every push and pull request. It checks formatting, runs the Python tests on 3.11 and the newest Python, runs the React tests, builds `out/Turbine.zip` and keeps it as a workflow artifact.
 
-`.github/workflows/release.yml` runs when a `v*` tag is pushed. It fails unless the tag matches `package.json`'s version and `CHANGELOG.md` has a section for it. Then it runs the tests, builds the ZIP and publishes a GitHub release with the install URL and that section as the notes and `Turbine.zip` attached. Versions below 1.0.0 and versions with a suffix such as `-beta.1` are marked as pre-releases.
+`.github/workflows/release.yml` runs when a `v*` tag is pushed. It fails unless the tag matches `package.json`'s version and `CHANGELOG.md` has a section for it. Then it runs the tests, builds the ZIP and publishes a GitHub release with the install URLs, a `<!-- changelog -->` marker and that section as the notes and `Turbine.zip` attached. Versions with a suffix such as `-beta.1` are marked as pre-releases. Others become GitHub's latest release, which `is.gd/turbinedeck` redirects to through `releases/latest/download/Turbine.zip`; that short link is permanent and can't be edited, so keep the asset name `Turbine.zip`.
 
 To release:
 
 1. Finish the on-device checks above.
 2. Move the **Unreleased** entries in `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD` heading, and update the compare links at the bottom.
-3. Run `npm version x.y.z --no-git-tag-version` and update the install URL in `README.md`, then commit.
+3. Run `npm version x.y.z --no-git-tag-version`, then commit.
 4. Tag and push: `git tag -a vx.y.z -m "Turbine x.y.z" && git push origin main vx.y.z`.
+
+`backend/selfupdate.py` reads the newest release from GitHub's releases API, pre-releases included, and caches it for an hour. It takes the notes after the marker and the ZIP's SHA-256 from the asset's `digest`. `installTurbine` in `src/api.ts` calls Decky's `utilities/install_plugin` route over `window.DeckyBackend` with install type 2 (update), the same route as Decky's store. Decky prompts, checks the hash and reloads the plugin. The route is internal to Decky; when it is missing, Turbine shows the URL instead.

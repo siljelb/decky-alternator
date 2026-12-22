@@ -66,6 +66,8 @@ export interface Status {
   checked: number;
   /** An update check is running; counts change when it ends. */
   checking?: boolean;
+  /** Turbine's own version, from package.json. */
+  version?: string;
   prefs: {
     game?: string;
     selected?: Record<string, string>;
@@ -80,6 +82,8 @@ export interface Status {
     autoUpdate?: boolean;
     autoUpgrade?: boolean;
     steamMenu?: boolean;
+    /** Check GitHub for newer Turbine releases when Turbine loads. */
+    selfUpdate?: boolean;
   };
 }
 export interface Variant {

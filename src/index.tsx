@@ -15,6 +15,8 @@ import {
 } from "@decky/ui";
 import {
   change,
+  checkTurbine,
+  installTurbine,
   launchQueued,
   play,
   refresh,
@@ -75,7 +77,7 @@ function Icon() {
 
 /** Match the Steam details page first and fall back to the running or last chosen game. */
 function Quick() {
-  const { data, target, busy, error, launching } = useTurbine();
+  const { data, target, busy, error, launching, release } = useTurbine();
   const visible = useQuickAccessVisible();
   useEffect(() => {
     if (!visible) return;
@@ -158,6 +160,17 @@ function Quick() {
       )}
       {job?.state === "running" && (
         <PanelSectionRow>{describe(job)}</PanelSectionRow>
+      )}
+      {release?.available && (
+        <PanelSectionRow>
+          <ButtonItem
+            layout="below"
+            description="Decky asks before installing. Profiles and settings are kept."
+            onClick={() => installTurbine(release)}
+          >
+            Update Turbine to {release.latest}
+          </ButtonItem>
+        </PanelSectionRow>
       )}
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={open}>
@@ -440,7 +453,9 @@ export default definePlugin(() => {
     open();
   });
   const removeMenuEntry = steamMenuEntry();
-  refresh();
+  refresh().then(() => {
+    if (snapshot().data?.prefs.selfUpdate ?? true) checkTurbine(false, true);
+  });
   return {
     name: "Turbine",
     icon: <Icon />,

@@ -41,18 +41,21 @@ jobs:
           fi
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Turbine.zip"
           {
-            echo "Install from **Decky settings → Developer → Install Plugin from URL** with:"
+            echo "Install from **Decky settings → Developer → Install Plugin from URL** with \`is.gd/turbinedeck\` for the newest release, or this release's own link:"
             echo
             echo '```text'
             echo "$url"
             echo '```'
             echo
-            echo "Or download \`Turbine.zip\` below and use **Install Plugin from ZIP File**."
+            echo "Turbine updates itself from **Settings → About Turbine** after that. Or download \`Turbine.zip\` below and use **Install Plugin from ZIP File**."
             echo
+            # Turbine's in-app updater shows only what follows this marker.
+            echo "<!-- changelog -->"
             cat section.md
           } > notes.md
+          # Only suffixed versions are pre-releases, so releases/latest always serves the newest stable build.
           case "$version" in
-            0.*|*-*) echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT" ;;
+            *-*) echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT" ;;
             *) echo "prerelease=" >> "$GITHUB_OUTPUT" ;;
           esac
 
