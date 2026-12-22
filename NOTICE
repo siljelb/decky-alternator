@@ -1,0 +1,62 @@
+Turbine
+Copyright 2026 Siljelb
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Third-party notices
+
+The built plugin (dist/index.js) bundles @decky/api
+(https://github.com/SteamDeckHomebrew/decky-frontend-lib), licensed under the
+GNU Lesser General Public License, version 2.1. That library remains under the
+LGPL-2.1, and its unminified source is available from the npm registry and the
+repository above. @decky/ui is supplied by Decky Loader at runtime and is not
+bundled.
+
+The mod engine in backend/engine/ and the profile import and export code are
+Python ports of tempest (https://github.com/Kesomannen/tempest) and loadsmith
+(https://github.com/Kesomannen/loadsmith) by Kesomannen, dual-licensed under
+the MIT licence or the Apache License, Version 2.0, and used here under the
+Apache License, Version 2.0. Ported files carry a header naming their origin
+and stating that they were translated to Python and changed in structure and
+behaviour. No code from Gale is included.
+
+src/steamMenu.tsx is copied unchanged from Steamcord
+(https://github.com/Necrosiak/Steamcord), Copyright (c) 2026, Necrosiak, and
+Original Copyright (c) 2022, Steam Deck Homebrew. It is licensed under the
+BSD 3-Clause License, reproduced below and at the top of that file. Neither
+Necrosiak nor the other contributors endorse Turbine.
+
+    BSD 3-Clause License
+
+    Copyright (c) 2026, Necrosiak
+    Original Copyright (c) 2022, Steam Deck Homebrew
+
+    All rights reserved.
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this
+       list of conditions and the following disclaimer.
+
+    2. Redistributions in binary form must reproduce the above copyright notice,
+       this list of conditions and the following disclaimer in the documentation
+       and/or other materials provided with the distribution.
+
+    3. Neither the name of the copyright holder nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+    FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+    DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+    SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+    CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+    OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Turbine is an independent project. Gale, Steam, Thunderstore and Hexium are
+separate projects with their own licences and terms.

@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Check version and changelog
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          declared="$(node -p 'require("./package.json").version')"
+          if [ "$version" != "$declared" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $declared"
+            exit 1
+          fi
+          # The changelog section for this version, without its heading.
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            /^\[[^]]+\]: / { if (found) exit }
+            found { print }
+          ' CHANGELOG.md > section.md
+          if ! grep -q '[^[:space:]]' section.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Turbine.zip"
+          {
+            echo "Install from **Decky settings → Developer → Install Plugin from URL** with:"
+            echo
+            echo '```text'
+            echo "$url"
+            echo '```'
+            echo
+            echo "Or download \`Turbine.zip\` below and use **Install Plugin from ZIP File**."
+            echo
+            cat section.md
+          } > notes.md
+          case "$version" in
+            0.*|*-*) echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - run: unzip -t out/Turbine.zip
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/Turbine.zip \
+            --title "Turbine ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md \
+            --verify-tag ${{ steps.version.outputs.prerelease }}

@@ -1,0 +1,10 @@
+{
+  "name": "Turbine",
+  "author": "Siljelb",
+  "api_version": 1,
+  "flags": [],
+  "publish": {
+    "description": "Install, update and launch Thunderstore and Hexium mods with multiple profiles per game.",
+    "tags": ["mods", "bepinex", "thunderstore", "hexium"]
+  }
+}

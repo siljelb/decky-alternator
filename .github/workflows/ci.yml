@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version and the newest, which Decky's bundle tracks.
+        python: ["3.11", "3.x"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+
+  build:
+    name: Frontend and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: npm ci
+      - run: npx prettier --check src tests/*.ts tests/*.tsx package.json tsconfig.json plugin.json rollup.config.js
+      - run: npx vitest run
+      - run: npm run package
+      - run: unzip -t out/Turbine.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Turbine-${{ github.sha }}
+          path: out/Turbine.zip
+          if-no-files-found: error
